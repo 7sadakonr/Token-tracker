@@ -68,5 +68,7 @@ test('พอร์ตถูกใช้อยู่ บอกวิธีแก�
 test('kind ส่งต่อไปที่ summary และปฏิเสธค่าที่ไม่รู้จัก', async (t) => {
   const base = await start(t);
   assert.equal((await (await fetch(`${base}/api/summary?kind=cloud`)).json()).kind, 'cloud');
-  assert.equal((await fetch(`${base}/api/summary?kind=other`)).status, 400);
+  for (const kind of ['other', 'unknown']) {
+    assert.equal((await fetch(`${base}/api/summary?kind=${kind}`)).status, 400, kind);
+  }
 });

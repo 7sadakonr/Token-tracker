@@ -39,8 +39,8 @@ test('ชื่อที่มีเครื่องหมายของ mode
     'model-coder:7b-instruct', 'mistral:latest', 'gpt-oss:20b', 'distill-claude-gguf']);
 });
 
-test('ชื่อที่บอกอะไรไม่ได้เป็น unknown', () => {
-  kindOf('unknown', ['model-a', 'gpt-oss-120b', 'llama-3-70b', 'llama-3:free', 'model-31b', 'model-coder', 'o2-model']);
+test('ชื่อที่ไม่ใช่ค่าย cloud ที่รู้จักเป็น local', () => {
+  kindOf('local', ['model-a', 'gpt-oss-120b', 'llama-3-70b', 'llama-3:free', 'model-31b', 'model-coder', 'o2-model']);
 });
 
 test('totalTokens รวมครบสี่ช่อง', () => {

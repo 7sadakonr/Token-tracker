@@ -31,7 +31,7 @@ Run the tests with `npm test`.
 ## What the page shows
 
 - **Total tokens** is input + output + cache read + cache write for the selected range (today, 7 days, or 30 days).
-- **Local / Cloud / Unknown** cards split that total by model group. Click a card to filter the whole page to that group, and click it again to show everything.
+- **Local / Cloud** cards split that total by model group. Click a card to filter the whole page to that group, and click it again to show everything.
 - **Daily chart:** click a bar (or focus it and press Enter or Space) to see that day's totals per model.
 - **Hourly chart:** totals for all days in the range, grouped by hour of day in your local time (a sum, not an average), with the peak hour.
 - **Model table:** model, group, tool, requests, and token counts.
@@ -42,11 +42,12 @@ The logs do not record which server a request went to, so the group is **guessed
 
 | Group | Rule |
 |---|---|
-| Local | The name has a self-hosting marker: `gguf`, `ggml`, `exl2`, `exl3`, `awq`, `gptq`, `mlx`, `nvfp4`, a quantization such as `q4_K_M` or `q8_0`, or an Ollama-style tag such as `:8b` or `:latest` |
 | Cloud | The name belongs to a hosted API: `claude-*`, `gpt-*` (except `gpt-oss`), `o1` / `o3` / `o4`, `chatgpt-*`, `codex*`, `gemini*`, `grok*`, `sonar*`, Amazon Nova, `mistral-large` / `mistral-medium`, `deepseek-chat` / `deepseek-reasoner` |
-| Unknown | Anything else |
+| Local | Every other name |
 
-Local markers are checked first. The guess can be wrong: an open model served by a cloud provider may use a name that looks local, and a self-hosted model can be given any name. The rules are in `src/record.js`.
+A name with a self-hosting marker is always Local, even if it also matches a cloud name: `gguf`, `ggml`, `exl2`, `exl3`, `awq`, `gptq`, `mlx`, `nvfp4`, a quantization such as `q4_K_M` or `q8_0`, or an Ollama-style tag such as `:8b` or `:latest`.
+
+The guess can be wrong. In particular, an open model served by a cloud provider (for example `llama-3-70b` through a hosted API) is counted as Local, and a self-hosted model named like a cloud one is counted as Cloud. The rules are in `src/record.js`.
 
 ## Where the data comes from
 
