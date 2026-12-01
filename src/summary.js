@@ -29,8 +29,8 @@ function addRow(rows, record) {
 const byTotal = (rows) => [...rows.values()].sort((a, b) => b.total - a.total);
 
 export function summarize(records, { range, now, kind = 'all' }) {
-  if (!Object.hasOwn(RANGES, range)) throw new RangeError(`ไม่รู้จัก range: ${range}`);
-  if (kind !== 'all' && !KINDS.includes(kind)) throw new RangeError(`ไม่รู้จัก kind: ${kind}`);
+  if (!Object.hasOwn(RANGES, range)) throw new RangeError(`Unknown range: ${range}`);
+  if (kind !== 'all' && !KINDS.includes(kind)) throw new RangeError(`Unknown kind: ${kind}`);
 
   // สร้างวันจากปฏิทินเวลาเครื่อง ไม่ลบด้วยจำนวนมิลลิวินาที (บางวันไม่ได้ยาว 24 ชั่วโมง)
   const today = new Date(now);

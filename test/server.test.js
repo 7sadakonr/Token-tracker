@@ -62,7 +62,7 @@ test('พอร์ตถูกใช้อยู่ บอกวิธีแก�
   const child = spawnSync(process.execPath, ['src/main.js'],
     { env: { ...process.env, HOME: home, PORT: String(port) }, encoding: 'utf8', timeout: 10000 });
   assert.equal(child.status, 1);
-  assert.match(child.stderr, new RegExp(`พอร์ต ${port} ถูกใช้อยู่`));
+  assert.match(child.stderr, new RegExp(`Port ${port} is already in use`));
 });
 
 test('kind ส่งต่อไปที่ summary และปฏิเสธค่าที่ไม่รู้จัก', async (t) => {
@@ -70,5 +70,13 @@ test('kind ส่งต่อไปที่ summary และปฏิเสธ
   assert.equal((await (await fetch(`${base}/api/summary?kind=cloud`)).json()).kind, 'cloud');
   for (const kind of ['other', 'unknown']) {
     assert.equal((await fetch(`${base}/api/summary?kind=${kind}`)).status, 400, kind);
+  }
+});
+
+test('ข้อความผิดพลาดของ API เป็นภาษาอังกฤษ', async (t) => {
+  const base = await start(t);
+  for (const path of ['/nope', '/api/summary?range=year', '/api/summary?kind=other']) {
+    const { error } = await (await fetch(`${base}${path}`)).json();
+    assert.match(error, /^[\x20-\x7E]+$/, path);
   }
 });

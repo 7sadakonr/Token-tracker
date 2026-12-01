@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="th">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -99,36 +99,36 @@ footer { color: var(--ink-2); font-size: 12px; }
 <main>
   <header>
     <h1>Token usage</h1>
-    <div class="ranges" role="group" aria-label="ช่วงเวลา">
-      <button type="button" data-range="today" aria-pressed="true">วันนี้</button>
-      <button type="button" data-range="7d" aria-pressed="false">7 วัน</button>
-      <button type="button" data-range="30d" aria-pressed="false">30 วัน</button>
+    <div class="ranges" role="group" aria-label="Time range">
+      <button type="button" data-range="today" aria-pressed="true">Today</button>
+      <button type="button" data-range="7d" aria-pressed="false">7 days</button>
+      <button type="button" data-range="30d" aria-pressed="false">30 days</button>
     </div>
   </header>
 
-  <div id="offline" class="card alert" role="alert" hidden><p>ติดต่อ server ไม่ได้</p></div>
+  <div id="offline" class="card alert" role="alert" hidden><p>Cannot reach the server</p></div>
   <div id="errors" class="card alert" role="alert" hidden></div>
 
   <div id="content">
     <section id="groups" hidden>
-      <div class="kinds" role="group" aria-label="กลุ่ม model">
+      <div class="kinds" role="group" aria-label="Model group">
         <button type="button" class="card" data-kind="all" aria-pressed="true">
-          <span class="name">ทั้งหมด<span class="viewing">กำลังดู</span></span>
+          <span class="name">All<span class="viewing">Viewing</span></span>
           <strong id="kind-all">–</strong><small id="note-all"></small><small id="models-all" class="models"></small></button>
         <button type="button" class="card" data-kind="local" aria-pressed="false">
-          <span class="name">Local<span class="viewing">กำลังดู</span></span>
+          <span class="name">Local<span class="viewing">Viewing</span></span>
           <strong id="kind-local">–</strong><small id="note-local"></small><small id="models-local" class="models"></small></button>
         <button type="button" class="card" data-kind="cloud" aria-pressed="false">
-          <span class="name">Cloud<span class="viewing">กำลังดู</span></span>
+          <span class="name">Cloud<span class="viewing">Viewing</span></span>
           <strong id="kind-cloud">–</strong><small id="note-cloud"></small><small id="models-cloud" class="models"></small></button>
       </div>
-      <p class="caption">เลือกกลุ่มเพื่อดูทั้งหน้าเฉพาะกลุ่มนั้น · แบ่ง Local / Cloud โดยเดาจากชื่อ model</p>
+      <p class="caption">Select a group to filter the whole page · Local / Cloud is guessed from model names</p>
     </section>
 
     <section class="card grand">
-      <span id="total-label">Token ทั้งหมด</span>
+      <span id="total-label">Total tokens</span>
       <strong id="total">–</strong>
-      <small>รวม input, output และ cache</small>
+      <small>Input, output, and cache combined</small>
     </section>
 
     <section class="tiles">
@@ -140,11 +140,11 @@ footer { color: var(--ink-2); font-size: 12px; }
     </section>
 
     <p id="period" class="caption"></p>
-    <div id="empty" class="card empty" hidden>ยังไม่มีข้อมูลในช่วงนี้</div>
+    <div id="empty" class="card empty" hidden>No usage in this range</div>
 
     <section id="chart" class="card" hidden>
       <div class="chart-head">
-        <h2>รายวัน<span class="scope"></span></h2>
+        <h2>Daily<span class="scope"></span></h2>
         <div class="legend">
           <span><i class="input"></i>Input</span>
           <span><i class="output"></i>Output</span>
@@ -152,17 +152,17 @@ footer { color: var(--ink-2); font-size: 12px; }
           <span><i class="write"></i>Cache write</span>
         </div>
       </div>
-      <p class="caption">กดแท่งเพื่อดูราย model</p>
+      <p class="caption">Click a bar to see models</p>
       <div class="chart">
         <div id="y" class="y"></div>
         <div class="plot"><div id="grid"></div><div id="cols" class="cols"></div></div>
         <div id="x" class="x"></div>
       </div>
       <details>
-        <summary>ตารางรายวัน</summary>
+        <summary>Daily table</summary>
         <div class="scroll">
           <table>
-            <thead><tr><th class="text">วันที่</th><th>Input</th><th>Output</th><th>Cache read</th><th>Cache write</th><th>รวม</th></tr></thead>
+            <thead><tr><th class="text">Date</th><th>Input</th><th>Output</th><th>Cache read</th><th>Cache write</th><th>Total</th></tr></thead>
             <tbody id="days"></tbody>
           </table>
         </div>
@@ -171,7 +171,7 @@ footer { color: var(--ink-2); font-size: 12px; }
 
     <section id="hours" class="card" hidden>
       <div class="chart-head">
-        <h2>ตามชั่วโมง<span class="scope"></span></h2>
+        <h2>By hour<span class="scope"></span></h2>
         <div class="legend">
           <span><i class="input"></i>Input</span>
           <span><i class="output"></i>Output</span>
@@ -186,10 +186,10 @@ footer { color: var(--ink-2); font-size: 12px; }
         <div id="hour-x" class="x"></div>
       </div>
       <details>
-        <summary>ตารางรายชั่วโมง</summary>
+        <summary>Hourly table</summary>
         <div class="scroll">
           <table>
-            <thead><tr><th class="text">ชั่วโมง</th><th>Requests</th><th>Input</th><th>Output</th><th>Cache read</th><th>Cache write</th><th>รวม</th></tr></thead>
+            <thead><tr><th class="text">Hour</th><th>Requests</th><th>Input</th><th>Output</th><th>Cache read</th><th>Cache write</th><th>Total</th></tr></thead>
             <tbody id="hour-rows"></tbody>
           </table>
         </div>
@@ -199,13 +199,13 @@ footer { color: var(--ink-2); font-size: 12px; }
     <section id="models" class="card" hidden>
       <div class="table-head">
         <h2 id="models-title"></h2>
-        <button type="button" id="clear" hidden>ดูทั้งช่วง</button>
+        <button type="button" id="clear" hidden>Show whole range</button>
       </div>
-      <div id="models-empty" class="empty" hidden>ไม่มีข้อมูลในวันนี้</div>
+      <div id="models-empty" class="empty" hidden>No usage on this day</div>
       <div id="models-table" class="scroll">
         <table>
           <thead><tr>
-            <th class="text">Model</th><th class="text">กลุ่ม</th><th class="text">เครื่องมือ</th><th>Requests</th>
+            <th class="text">Model</th><th class="text">Group</th><th class="text">Tool</th><th>Requests</th>
             <th>Input</th><th>Output</th><th>Cache read</th><th>Cache write</th><th>Total</th>
           </tr></thead>
           <tbody id="rows"></tbody>
@@ -214,7 +214,7 @@ footer { color: var(--ink-2); font-size: 12px; }
     </section>
   </div>
 
-  <footer><span id="status"></span>นับเฉพาะเครื่องนี้ อาจไม่ตรงกับยอดของผู้ให้บริการ</footer>
+  <footer><span id="status"></span>This machine only; may differ from your provider’s numbers</footer>
 </main>
 <div id="tooltip" hidden></div>
 
@@ -222,7 +222,7 @@ footer { color: var(--ink-2); font-size: 12px; }
 const SERIES = [['input', 'Input', 'input'], ['output', 'Output', 'output'], ['cacheRead', 'Cache read', 'cache'],
   ['cacheWrite', 'Cache write', 'write']];
 const KINDS = { local: 'Local', cloud: 'Cloud' };
-const SCOPE = { all: 'Local + Cloud', local: 'เฉพาะ Local', cloud: 'เฉพาะ Cloud' };
+const SCOPE = { all: 'Local + Cloud', local: 'Local only', cloud: 'Cloud only' };
 const TOOLS = { 'claude-code': 'Claude Code', openclaw: 'OpenClaw' };
 const HEIGHT = 200;
 const compact = new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 2 });
@@ -260,7 +260,7 @@ function showTooltip(key, title, bucket, column) {
   const tip = $('tooltip');
   tip.replaceChildren(el('strong', '', title));
   const sum = el('div');
-  sum.append(el('i'), el('strong', '', full.format(bucket.total)), el('span', '', 'รวม'));
+  sum.append(el('i'), el('strong', '', full.format(bucket.total)), el('span', '', 'Total'));
   tip.append(sum);
   for (const [field, label, className] of SERIES) {
     const line = el('div');
@@ -283,7 +283,7 @@ function drawModels(data) {
   const day = data.daily.find((d) => d.date === selectedDate);
   const rows = day ? day.rows : data.rows;
   const total = day ? day.total : data.totals.total;
-  $('models-title').textContent = `Model × เครื่องมือ — ${day ? day.date : 'ทั้งช่วง'} · รวม ${full.format(total)}`;
+  $('models-title').textContent = `Model × Tool — ${day ? day.date : 'whole range'} · total ${full.format(total)}`;
   $('clear').hidden = !day;
   $('models-empty').hidden = rows.length > 0;
   $('models-table').hidden = rows.length === 0;
@@ -322,7 +322,7 @@ function barColumn(key, title, bucket, max, extra = []) {
   const column = el('div', 'col');
   column.tabIndex = 0;
   column.dataset.key = key;
-  column.setAttribute('aria-label', [title, `รวม ${full.format(bucket.total)}`,
+  column.setAttribute('aria-label', [title, `Total ${full.format(bucket.total)}`,
     ...SERIES.map(([field, label]) => `${label} ${full.format(bucket[field])}`), ...extra].join(', '));
   for (const [field, , className] of SERIES) {
     if (!bucket[field]) continue;
@@ -362,7 +362,7 @@ function drawChart(daily) {
 }
 
 const pad = (hour) => String(hour).padStart(2, '0');
-const hourSpan = (hour) => `${pad(hour)}:00–${pad(hour + 1)}:00 น.`;
+const hourSpan = (hour) => `${pad(hour)}:00–${pad(hour + 1)}:00`;
 
 function drawHours({ hourly, daily, totals }) {
   const max = drawAxis('hour-y', 'hour-grid', hourly);
@@ -376,8 +376,8 @@ function drawHours({ hourly, daily, totals }) {
   // เสมอกันใช้ชั่วโมงแรก
   const peak = hourly.reduce((best, h) => (h.total > best.total ? h : best));
   const days = daily.filter((d) => d.rows.length > 0).length;
-  $('peak').textContent = peak.total === 0 ? 'ยังไม่มีตัวเลข token ในช่วงนี้'
-    : `พีค ${hourSpan(peak.hour)} · ${full.format(peak.total)} token (${Math.round((peak.total / totals.total) * 100)}%) · รวมจากข้อมูล ${days} วัน`;
+  $('peak').textContent = peak.total === 0 ? 'No token counts in this range'
+    : `Peak ${hourSpan(peak.hour)} · ${full.format(peak.total)} tokens (${Math.round((peak.total / totals.total) * 100)}%) · from ${days} ${days === 1 ? 'day' : 'days'} of data`;
 
   $('hour-rows').replaceChildren(...hourly.map((h) =>
     row([[hourSpan(h.hour), true], [h.requests], [h.input], [h.output], [h.cacheRead], [h.cacheWrite], [h.total]])));
@@ -405,7 +405,7 @@ function drawKinds({ kinds, kind: selected = 'all' }) {
   // server รุ่นเก่าไม่ส่ง kinds
   $('groups').hidden = !kinds;
   const scope = kinds ? SCOPE[selected] : '';
-  $('total-label').textContent = scope ? `Token ทั้งหมด · ${scope}` : 'Token ทั้งหมด';
+  $('total-label').textContent = scope ? `Total tokens · ${scope}` : 'Total tokens';
   for (const node of document.querySelectorAll('.scope')) node.textContent = scope ? ` · ${scope}` : '';
 
   const card = (name, total, count, note, models) => {
@@ -424,7 +424,7 @@ function drawKinds({ kinds, kind: selected = 'all' }) {
     if (share === 100 && bucket.total < sum) percent = '>99%';
     const names = bucket.models ?? [];
     const listed = names.slice(0, 2).join(', ') + (names.length > 2 ? ` +${names.length - 2}` : '');
-    card(name, bucket.total, bucket.requests, `${percent} · `, listed || 'ยังไม่มีการใช้');
+    card(name, bucket.total, bucket.requests, `${percent} · `, listed || 'No usage yet');
   }
 }
 
@@ -436,7 +436,7 @@ function render(data) {
     $(field).textContent = compact.format(totals[field]);
     $(field).title = full.format(totals[field]);
   }
-  $('period').textContent = daily.length > 1 ? `${data.since} ถึง ${daily.at(-1).date}` : data.since;
+  $('period').textContent = daily.length > 1 ? `${data.since} to ${daily.at(-1).date}` : data.since;
 
   const empty = totals.requests === 0;
   // วันที่เลือกหลุดจากช่วง (เช่น ข้ามเที่ยงคืน) หรือช่วงว่าง ให้ล้างการเลือก
@@ -454,8 +454,8 @@ function render(data) {
   $('errors').hidden = data.errors.length === 0;
   $('errors').replaceChildren(...data.errors.map((message) => el('p', '', message)));
 
-  const time = new Date(data.lastScan).toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
-  const parts = [`สแกนล่าสุด ${time}`, `คำขอที่ไม่มีตัวเลข ${full.format(totals.noUsage)}`];
+  const time = new Date(data.lastScan).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+  const parts = [`Last scan ${time}`, `Requests with no token counts: ${full.format(totals.noUsage)}`];
   $('status').textContent = `${parts.join(' · ')} · `;
 }
 
