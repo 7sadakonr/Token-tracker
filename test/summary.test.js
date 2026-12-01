@@ -115,3 +115,10 @@ test('เลือกกลุ่มแล้วยอด กราฟ และ
 test('kind ไม่รู้จัก', () => {
   assert.throws(() => summarize([], { range: 'today', now: at(10), kind: 'toString' }), RangeError);
 });
+
+test('แต่ละกลุ่มบอกชื่อ model เรียงจากใช้มากไปน้อย ไม่ซ้ำ แม้กำลังกรองกลุ่มอื่น', () => {
+  const s = summarize([...mixed, rec('l2', at(10), { model: 'model-b-gguf', input: 500 }),
+    rec('l3', at(10), { model: 'model-a', source: 'openclaw' })], { range: 'today', now: at(10), kind: 'cloud' });
+  assert.deepEqual(s.kinds.local.models, ['model-b-gguf', 'model-a', 'model-a-gguf']);
+  assert.deepEqual(s.kinds.cloud.models, ['claude-sonnet-5-5']);
+});

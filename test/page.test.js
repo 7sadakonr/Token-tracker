@@ -17,6 +17,6 @@ test('มีช่วงเวลาครบ ข้อความว่าง 
     'ยังไม่มีข้อมูลในช่วงนี้', 'ติดต่อ server ไม่ได้', 'นับเฉพาะเครื่องนี้',
     'Token ทั้งหมด', 'ดูทั้งช่วง', 'ไม่มีข้อมูลในวันนี้', 'กดแท่งเพื่อดูราย model',
     'ตามชั่วโมง', 'ตารางรายชั่วโมง', 'พีค',
-    'data-kind="local"', 'data-kind="cloud"', 'เดาจากชื่อ model', 'Cache write']) assert.ok(html.includes(s), s);
+    'data-kind="local"', 'data-kind="cloud"', 'data-kind="all"', 'เดาจากชื่อ model', 'Cache write', 'กำลังดู', 'Local + Cloud']) assert.ok(html.includes(s), s);
   assert.doesNotMatch(html, /unknown|ระบุไม่ได้/);
 });
