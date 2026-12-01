@@ -1,0 +1,433 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Token usage</title>
+<link rel="icon" href="data:,">
+<style>
+:root {
+  color-scheme: light dark;
+  --plane: #f9f9f9; --surface: #ffffff; --ink: #191919; --ink-2: #666666;
+  --grid: #e7e7e7; --axis: #c2c2c2; --border: rgba(11, 11, 11, .10);
+  --input: #257de0; --output: #f47230; --cache: #00b894;
+  --warn: #fbb315;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --plane: #0b0b0b; --surface: #191919; --ink: #efefef; --ink-2: #9c9c9c;
+    --grid: #303030; --axis: #474747; --border: rgba(255, 255, 255, .10);
+    --input: #338ced; --output: #e76624; --cache: #00a888;
+  }
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--plane); color: var(--ink);
+  font: 14px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+main { max-width: 960px; margin: 0 auto; padding: 24px 16px;
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+header { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
+h1 { font-size: 20px; margin: 0; }
+h2 { font-size: 14px; margin: 0; }
+.ranges { display: flex; gap: 4px; }
+button { font: inherit; color: var(--ink-2); background: var(--surface);
+  border: 1px solid var(--border); border-radius: 6px; padding: 4px 12px; cursor: pointer; }
+button[aria-pressed="true"] { color: var(--surface); background: var(--ink); }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; min-width: 0; }
+.alert { border-left: 4px solid var(--warn); }
+.alert p { margin: 0; overflow-wrap: anywhere; }
+.grand span, .grand small { display: block; color: var(--ink-2); }
+.grand strong { display: block; font-size: 48px; font-weight: 600; line-height: 1.2; overflow-wrap: anywhere; }
+.tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.tiles span { display: block; color: var(--ink-2); }
+.tiles strong { display: block; font-size: 28px; font-weight: 600; }
+@media (max-width: 600px) { .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+#content { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+.stale { opacity: .5; }
+.chart-head { display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: center; }
+.legend { display: flex; flex-wrap: wrap; gap: 12px; color: var(--ink-2); margin-left: auto; }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; }
+.caption { margin: 0; color: var(--ink-2); font-size: 12px; }
+.chart { display: grid; grid-template-columns: 48px minmax(0, 1fr); margin-top: 12px; }
+.y { position: relative; height: 200px; }
+.y span { position: absolute; right: 8px; transform: translateY(50%); font-size: 12px;
+  color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.plot { position: relative; height: 200px; border-bottom: 1px solid var(--axis); }
+.gridline { position: absolute; left: 0; right: 0; border-top: 1px solid var(--grid); }
+.cols { position: absolute; inset: 0; display: flex; }
+.col { flex: 1; min-width: 0; display: flex; flex-direction: column-reverse; align-items: center; gap: 2px; }
+.col[role="button"] { cursor: pointer; }
+.col:hover, .col:focus-visible { background: var(--border); outline: none; }
+.col[aria-pressed="true"] { background: var(--border); box-shadow: inset 0 0 0 1px var(--ink-2); }
+.col i { display: block; flex: none; width: calc(100% - 2px); max-width: 24px; }
+.col i:last-child { border-radius: 4px 4px 0 0; }
+.x { grid-column: 2; display: flex; font-size: 12px; color: var(--ink-2); padding-top: 4px; }
+.x span { flex: 1; min-width: 0; height: 18px; display: flex; justify-content: center; white-space: nowrap; }
+.input { background: var(--input); }
+.output { background: var(--output); }
+.cache { background: var(--cache); }
+details { margin-top: 12px; }
+summary { cursor: pointer; color: var(--ink-2); }
+.scroll { overflow-x: auto; }
+.table-head { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+th, td { padding: 6px 8px; text-align: right; white-space: nowrap; border-bottom: 1px solid var(--grid); }
+th { color: var(--ink-2); font-weight: 500; }
+th.text, td.text { text-align: left; }
+#tooltip { position: fixed; pointer-events: none; z-index: 1; background: var(--surface);
+  border: 1px solid var(--axis); border-radius: 6px; padding: 8px 12px; font-size: 12px; }
+#tooltip div { display: flex; align-items: center; gap: 8px; }
+#tooltip i { width: 12px; height: 3px; }
+#tooltip span { color: var(--ink-2); }
+.empty { text-align: center; color: var(--ink-2); padding: 48px 16px; }
+footer { color: var(--ink-2); font-size: 12px; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Token usage</h1>
+    <div class="ranges" role="group" aria-label="ช่วงเวลา">
+      <button type="button" data-range="today" aria-pressed="true">วันนี้</button>
+      <button type="button" data-range="7d" aria-pressed="false">7 วัน</button>
+      <button type="button" data-range="30d" aria-pressed="false">30 วัน</button>
+    </div>
+  </header>
+
+  <div id="offline" class="card alert" role="alert" hidden><p>ติดต่อ server ไม่ได้</p></div>
+  <div id="errors" class="card alert" role="alert" hidden></div>
+
+  <div id="content">
+    <section class="card grand">
+      <span>Token ทั้งหมด</span>
+      <strong id="total">–</strong>
+      <small>รวม input, output และ cache</small>
+    </section>
+
+    <section class="tiles">
+      <div class="card"><span>Input</span><strong id="input">–</strong></div>
+      <div class="card"><span>Output</span><strong id="output">–</strong></div>
+      <div class="card"><span>Cache read</span><strong id="cacheRead">–</strong></div>
+      <div class="card"><span>Requests</span><strong id="requests">–</strong></div>
+    </section>
+
+    <p id="period" class="caption"></p>
+    <div id="empty" class="card empty" hidden>ยังไม่มีข้อมูลในช่วงนี้</div>
+
+    <section id="chart" class="card" hidden>
+      <div class="chart-head">
+        <h2>รายวัน</h2>
+        <div class="legend">
+          <span><i class="input"></i>Input</span>
+          <span><i class="output"></i>Output</span>
+          <span><i class="cache"></i>Cache read</span>
+        </div>
+      </div>
+      <p class="caption">กดแท่งเพื่อดูราย model</p>
+      <div class="chart">
+        <div id="y" class="y"></div>
+        <div class="plot"><div id="grid"></div><div id="cols" class="cols"></div></div>
+        <div id="x" class="x"></div>
+      </div>
+      <details>
+        <summary>ตารางรายวัน</summary>
+        <div class="scroll">
+          <table>
+            <thead><tr><th class="text">วันที่</th><th>Input</th><th>Output</th><th>Cache read</th><th>รวม</th></tr></thead>
+            <tbody id="days"></tbody>
+          </table>
+        </div>
+      </details>
+    </section>
+
+    <section id="hours" class="card" hidden>
+      <div class="chart-head">
+        <h2>ตามชั่วโมง</h2>
+        <div class="legend">
+          <span><i class="input"></i>Input</span>
+          <span><i class="output"></i>Output</span>
+          <span><i class="cache"></i>Cache read</span>
+        </div>
+      </div>
+      <p id="peak" class="caption"></p>
+      <div class="chart">
+        <div id="hour-y" class="y"></div>
+        <div class="plot"><div id="hour-grid"></div><div id="hour-cols" class="cols"></div></div>
+        <div id="hour-x" class="x"></div>
+      </div>
+      <details>
+        <summary>ตารางรายชั่วโมง</summary>
+        <div class="scroll">
+          <table>
+            <thead><tr><th class="text">ชั่วโมง</th><th>Requests</th><th>Input</th><th>Output</th><th>Cache read</th><th>รวม</th></tr></thead>
+            <tbody id="hour-rows"></tbody>
+          </table>
+        </div>
+      </details>
+    </section>
+
+    <section id="models" class="card" hidden>
+      <div class="table-head">
+        <h2 id="models-title"></h2>
+        <button type="button" id="clear" hidden>ดูทั้งช่วง</button>
+      </div>
+      <div id="models-empty" class="empty" hidden>ไม่มีข้อมูลในวันนี้</div>
+      <div id="models-table" class="scroll">
+        <table>
+          <thead><tr>
+            <th class="text">Model</th><th class="text">เครื่องมือ</th><th>Requests</th>
+            <th>Input</th><th>Output</th><th>Cache</th><th>Total</th>
+          </tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <footer><span id="status"></span>นับเฉพาะเครื่องนี้ อาจไม่ตรงกับยอดของผู้ให้บริการ</footer>
+</main>
+<div id="tooltip" hidden></div>
+
+<script>
+const SERIES = [['input', 'Input', 'input'], ['output', 'Output', 'output'], ['cacheRead', 'Cache read', 'cache']];
+const TOOLS = { 'claude-code': 'Claude Code', openclaw: 'OpenClaw' };
+const HEIGHT = 200;
+const compact = new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 2 });
+const full = new Intl.NumberFormat('en');
+const $ = (id) => document.getElementById(id);
+
+let range = 'today';
+let shown = null; // คำตอบล่าสุดที่แสดงอยู่
+let latest = 0;   // ลำดับคำขอล่าสุด คำตอบที่เก่ากว่านี้ถูกทิ้ง
+let active = null; // key ของแท่งที่ tooltip กำลังแสดง
+let selectedDate = null; // วันที่ที่กดเลือกดูราย model
+
+const el = (tag, className, text) => {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined) node.textContent = text;
+  return node;
+};
+
+const row = (cells) => {
+  const tr = el('tr');
+  for (const [value, isText] of cells) tr.append(el('td', isText ? 'text' : '', isText ? value : full.format(value)));
+  return tr;
+};
+
+// ค่าบนสุดของแกน: 1, 2, 4 หรือ 5 คูณกำลังของสิบ
+const niceMax = (value) => {
+  const unit = 10 ** Math.floor(Math.log10(Math.max(value, 4)));
+  return [1, 2, 4, 5, 10].map((n) => n * unit).find((n) => n >= value);
+};
+
+function showTooltip(key, title, bucket, column) {
+  active = key;
+  const tip = $('tooltip');
+  tip.replaceChildren(el('strong', '', title));
+  const sum = el('div');
+  sum.append(el('i'), el('strong', '', full.format(bucket.total)), el('span', '', 'รวม'));
+  tip.append(sum);
+  for (const [field, label, className] of SERIES) {
+    const line = el('div');
+    line.append(el('i', className), el('strong', '', full.format(bucket[field])), el('span', '', label));
+    tip.append(line);
+  }
+  tip.hidden = false;
+  const box = column.getBoundingClientRect();
+  const left = Math.min(box.right + 8, window.innerWidth - tip.offsetWidth - 8);
+  tip.style.left = `${Math.max(8, left)}px`;
+  tip.style.top = `${Math.max(8, box.top)}px`;
+}
+
+function hideTooltip() {
+  active = null;
+  $('tooltip').hidden = true;
+}
+
+function drawModels(data) {
+  const day = data.daily.find((d) => d.date === selectedDate);
+  const rows = day ? day.rows : data.rows;
+  const total = day ? day.total : data.totals.total;
+  $('models-title').textContent = `Model × เครื่องมือ — ${day ? day.date : 'ทั้งช่วง'} · รวม ${full.format(total)}`;
+  $('clear').hidden = !day;
+  $('models-empty').hidden = rows.length > 0;
+  $('models-table').hidden = rows.length === 0;
+  $('rows').replaceChildren(...rows.map((r) => row([
+    [r.model, true], [TOOLS[r.source] ?? r.source, true], [r.requests],
+    [r.input], [r.output], [r.cacheRead], [r.total]])));
+}
+
+function selectDate(date) {
+  selectedDate = date;
+  for (const column of $('cols').children) {
+    column.setAttribute('aria-pressed', String(column.dataset.key === date));
+  }
+  if (shown) drawModels(shown);
+}
+
+// วาดป้ายแกน y กับเส้นตาราง คืนค่าบนสุดของแกน
+function drawAxis(yId, gridId, buckets) {
+  const max = niceMax(Math.max(...buckets.map((b) => b.input + b.output + b.cacheRead)));
+  const ticks = [0, 0.25, 0.5, 0.75, 1];
+  $(yId).replaceChildren(...ticks.map((t) => {
+    const label = el('span', '', compact.format(max * t));
+    label.style.bottom = `${t * 100}%`;
+    return label;
+  }));
+  $(gridId).replaceChildren(...ticks.slice(1).map((t) => {
+    const line = el('div', 'gridline');
+    line.style.bottom = `${t * 100}%`;
+    return line;
+  }));
+  return max;
+}
+
+// แท่งซ้อนหนึ่งช่อง พร้อม tooltip และป้ายสำหรับ screen reader
+function barColumn(key, title, bucket, max, extra = []) {
+  const column = el('div', 'col');
+  column.tabIndex = 0;
+  column.dataset.key = key;
+  column.setAttribute('aria-label', [title, `รวม ${full.format(bucket.total)}`,
+    ...SERIES.map(([field, label]) => `${label} ${full.format(bucket[field])}`), ...extra].join(', '));
+  for (const [field, , className] of SERIES) {
+    if (!bucket[field]) continue;
+    const bar = el('i', className);
+    bar.style.height = `${Math.max(1, (bucket[field] / max) * HEIGHT)}px`;
+    column.append(bar);
+  }
+  column.show = () => showTooltip(key, title, bucket, column);
+  for (const type of ['pointerenter', 'focus']) column.addEventListener(type, column.show);
+  for (const type of ['pointerleave', 'blur']) column.addEventListener(type, hideTooltip);
+  return column;
+}
+
+function drawChart(daily) {
+  const max = drawAxis('y', 'grid', daily);
+  $('cols').replaceChildren(...daily.map((day) => {
+    const column = barColumn(day.date, day.date, day, max);
+    column.setAttribute('role', 'button');
+    column.setAttribute('aria-pressed', String(day.date === selectedDate));
+    const toggle = () => selectDate(selectedDate === day.date ? null : day.date);
+    column.addEventListener('click', toggle);
+    column.addEventListener('keydown', (event) => {
+      if (event.key !== 'Enter' && event.key !== ' ') return;
+      event.preventDefault();
+      if (!event.repeat) toggle();
+    });
+    return column;
+  }));
+
+  // ช่องป้ายวันกว้างเท่าแท่ง ป้ายจึงอยู่ตรงกลางแท่งของวันนั้น ช่วงยาวแสดงเฉพาะวันแรก กลาง ท้าย
+  const middle = Math.floor((daily.length - 1) / 2);
+  const labelled = (i) => daily.length <= 7 || i === 0 || i === middle || i === daily.length - 1;
+  $('x').replaceChildren(...daily.map((d, i) => el('span', '', labelled(i) ? d.date.slice(5) : '')));
+
+  $('days').replaceChildren(...daily.map((d) =>
+    row([[d.date, true], [d.input], [d.output], [d.cacheRead], [d.total]])));
+}
+
+const pad = (hour) => String(hour).padStart(2, '0');
+const hourSpan = (hour) => `${pad(hour)}:00–${pad(hour + 1)}:00 น.`;
+
+function drawHours({ hourly, daily, totals }) {
+  const max = drawAxis('hour-y', 'hour-grid', hourly);
+  $('hour-cols').replaceChildren(...hourly.map((h) => {
+    const column = barColumn(`hour-${h.hour}`, hourSpan(h.hour), h, max, [`Requests ${full.format(h.requests)}`]);
+    column.setAttribute('role', 'img');
+    return column;
+  }));
+  $('hour-x').replaceChildren(...hourly.map((h) => el('span', '', h.hour % 3 === 0 ? pad(h.hour) : '')));
+
+  // เสมอกันใช้ชั่วโมงแรก
+  const peak = hourly.reduce((best, h) => (h.total > best.total ? h : best));
+  const days = daily.filter((d) => d.rows.length > 0).length;
+  $('peak').textContent = peak.total === 0 ? 'ยังไม่มีตัวเลข token ในช่วงนี้'
+    : `พีค ${hourSpan(peak.hour)} · ${full.format(peak.total)} token (${Math.round((peak.total / totals.total) * 100)}%) · รวมจากข้อมูล ${days} วัน`;
+
+  $('hour-rows').replaceChildren(...hourly.map((h) =>
+    row([[hourSpan(h.hour), true], [h.requests], [h.input], [h.output], [h.cacheRead], [h.total]])));
+}
+
+// วาดใหม่ทุกนาที: คืน focus และ tooltip ให้แท่งเดิม ไม่ว่าอยู่กราฟไหน
+function drawCharts(data) {
+  const focused = document.activeElement?.dataset?.key;
+  const hovered = active;
+  drawChart(data.daily);
+  // server รุ่นเก่าไม่ส่ง hourly
+  if (data.hourly) drawHours(data);
+  const find = (key) => (key ? document.querySelector(`.col[data-key="${CSS.escape(key)}"]`) : null);
+  find(focused)?.focus({ preventScroll: true });
+  const column = find(hovered);
+  if (column) column.show(); else hideTooltip();
+}
+
+function render(data) {
+  const { totals, daily } = data;
+  $('total').textContent = full.format(totals.total);
+  for (const field of ['input', 'output', 'cacheRead', 'requests']) {
+    $(field).textContent = compact.format(totals[field]);
+    $(field).title = full.format(totals[field]);
+  }
+  $('period').textContent = daily.length > 1 ? `${data.since} ถึง ${daily.at(-1).date}` : data.since;
+
+  const empty = totals.requests === 0;
+  // วันที่เลือกหลุดจากช่วง (เช่น ข้ามเที่ยงคืน) หรือช่วงว่าง ให้ล้างการเลือก
+  if (empty || !daily.some((d) => d.date === selectedDate)) selectedDate = null;
+  $('empty').hidden = !empty;
+  $('chart').hidden = empty;
+  $('hours').hidden = empty || !data.hourly;
+  $('models').hidden = empty;
+  if (empty) hideTooltip();
+  else {
+    drawCharts(data);
+    drawModels(data);
+  }
+
+  $('errors').hidden = data.errors.length === 0;
+  $('errors').replaceChildren(...data.errors.map((message) => el('p', '', message)));
+
+  const time = new Date(data.lastScan).toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
+  const parts = [`สแกนล่าสุด ${time}`, `คำขอที่ไม่มีตัวเลข ${full.format(totals.noUsage)}`];
+  if (totals.cacheWrite > 0) parts.push(`cache write ${full.format(totals.cacheWrite)}`);
+  $('status').textContent = `${parts.join(' · ')} · `;
+}
+
+async function load() {
+  const request = ++latest;
+  try {
+    const res = await fetch(`/api/summary?range=${range}`, { signal: AbortSignal.timeout(30000) });
+    if (!res.ok) throw new Error(String(res.status));
+    const data = await res.json();
+    if (request !== latest) return;
+    render(data);
+    shown = data;
+    $('offline').hidden = true;
+  } catch {
+    if (request !== latest) return;
+    $('offline').hidden = false;
+  }
+  // จางไว้ถ้าตัวเลขบนจอยังเป็นของช่วงอื่น
+  $('content').classList.toggle('stale', shown !== null && shown.range !== range);
+}
+
+for (const button of document.querySelectorAll('[data-range]')) {
+  button.addEventListener('click', () => {
+    if (button.dataset.range !== range) selectDate(null);
+    range = button.dataset.range;
+    for (const other of document.querySelectorAll('[data-range]')) {
+      other.setAttribute('aria-pressed', String(other === button));
+    }
+    hideTooltip();
+    $('content').classList.toggle('stale', shown !== null && shown.range !== range);
+    load();
+  });
+}
+
+$('clear').addEventListener('click', () => selectDate(null));
+window.addEventListener('scroll', hideTooltip, { passive: true });
+load();
+setInterval(load, 60000);
+</script>
+</body>
+</html>
