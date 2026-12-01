@@ -47,11 +47,13 @@ export function summarize(records, { range, now, kind = 'all' }) {
   const rows = new Map();
   // ยอดแยกกลุ่มนับครบทุกกลุ่มเสมอ ส่วนยอดอื่นนับเฉพาะกลุ่มที่เลือก
   const kinds = Object.fromEntries(KINDS.map((name) => [name, emptyBucket()]));
+  const kindRows = Object.fromEntries(KINDS.map((name) => [name, new Map()]));
   for (const record of records) {
     const day = days.get(dateKey(new Date(record.ts)));
     if (!day) continue;
     const group = classifyModel(record.model);
     add(kinds[group], record);
+    addRow(kindRows[group], record);
     if (kind !== 'all' && group !== kind) continue;
     add(hourly[new Date(record.ts).getHours()], record);
     for (const field of FIELDS) day[field] += record[field];
@@ -62,6 +64,13 @@ export function summarize(records, { range, now, kind = 'all' }) {
   }
 
   const daily = [...days.values()].map((day) => ({ ...day, rows: byTotal(day.rows) }));
+  // ชื่อ model ในแต่ละกลุ่ม เรียงจากใช้มากไปน้อย model เดียวกันจากสองเครื่องมือนับเป็นชื่อเดียว
+  for (const name of KINDS) {
+    const byModel = new Map();
+    for (const row of kindRows[name].values()) byModel.set(row.model, (byModel.get(row.model) ?? 0) + row.total);
+    kinds[name].models = [...byModel].sort((a, b) => b[1] - a[1]).map(([model]) => model);
+  }
+
   return {
     range,
     kind,

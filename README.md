@@ -31,7 +31,7 @@ Run the tests with `npm test`.
 ## What the page shows
 
 - **Total tokens** is input + output + cache read + cache write for the selected range (today, 7 days, or 30 days).
-- **Local / Cloud** cards split that total by model group. Click a card to filter the whole page to that group, and click it again to show everything.
+- **All / Local / Cloud** cards at the top show the total, share, requests, and model names of each group. The selected card is marked, and the whole page shows that group. All (Local + Cloud) is the default.
 - **Daily chart:** click a bar (or focus it and press Enter or Space) to see that day's totals per model.
 - **Hourly chart:** totals for all days in the range, grouped by hour of day in your local time (a sum, not an average), with the peak hour.
 - **Model table:** model, group, tool, requests, and token counts.

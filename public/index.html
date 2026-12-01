@@ -68,12 +68,16 @@ button[aria-pressed="true"] { color: var(--surface); background: var(--ink); }
 .output { background: var(--output); }
 .cache { background: var(--cache); }
 .write { background: var(--write); }
-.kinds { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 4px; }
-.kinds button { text-align: left; }
+.kinds { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 4px; }
+.kinds .card { text-align: left; display: flex; flex-direction: column; align-items: flex-start; }
 .kinds button[aria-pressed="true"] { color: var(--ink-2); background: var(--surface); box-shadow: inset 0 0 0 2px var(--ink); }
-.kinds span, .kinds small { display: block; }
-.kinds strong { display: block; color: var(--ink); font-size: 24px; font-weight: 600; overflow-wrap: anywhere; }
-@media (max-width: 600px) { .kinds { gap: 8px; } .kinds .card { padding: 8px; } .kinds strong { font-size: 18px; } }
+.kinds span, .kinds strong, .kinds small { max-width: 100%; }
+.kinds .name { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; color: var(--ink); font-weight: 600; }
+.kinds .viewing { visibility: hidden; font-size: 11px; font-weight: 500; padding: 0 6px; border-radius: 4px; color: var(--surface); background: var(--ink); }
+.kinds button[aria-pressed="true"] .viewing { visibility: visible; }
+.kinds strong { color: var(--ink); font-size: 24px; font-weight: 600; overflow-wrap: anywhere; }
+.kinds .models { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 600px) { .kinds { gap: 8px; } .kinds .card { padding: 8px; } .kinds strong { font-size: 18px; } .kinds .models { display: none; } }
 details { margin-top: 12px; }
 summary { cursor: pointer; color: var(--ink-2); }
 .scroll { overflow-x: auto; }
@@ -106,20 +110,25 @@ footer { color: var(--ink-2); font-size: 12px; }
   <div id="errors" class="card alert" role="alert" hidden></div>
 
   <div id="content">
+    <section id="groups" hidden>
+      <div class="kinds" role="group" aria-label="กลุ่ม model">
+        <button type="button" class="card" data-kind="all" aria-pressed="true">
+          <span class="name">ทั้งหมด<span class="viewing">กำลังดู</span></span>
+          <strong id="kind-all">–</strong><small id="note-all"></small><small id="models-all" class="models"></small></button>
+        <button type="button" class="card" data-kind="local" aria-pressed="false">
+          <span class="name">Local<span class="viewing">กำลังดู</span></span>
+          <strong id="kind-local">–</strong><small id="note-local"></small><small id="models-local" class="models"></small></button>
+        <button type="button" class="card" data-kind="cloud" aria-pressed="false">
+          <span class="name">Cloud<span class="viewing">กำลังดู</span></span>
+          <strong id="kind-cloud">–</strong><small id="note-cloud"></small><small id="models-cloud" class="models"></small></button>
+      </div>
+      <p class="caption">เลือกกลุ่มเพื่อดูทั้งหน้าเฉพาะกลุ่มนั้น · แบ่ง Local / Cloud โดยเดาจากชื่อ model</p>
+    </section>
+
     <section class="card grand">
       <span id="total-label">Token ทั้งหมด</span>
       <strong id="total">–</strong>
       <small>รวม input, output และ cache</small>
-    </section>
-
-    <section id="groups" hidden>
-      <div class="kinds" role="group" aria-label="กลุ่ม model">
-        <button type="button" class="card" data-kind="local" aria-pressed="false">
-          <span>Local</span><strong id="kind-local">–</strong><small id="note-local"></small></button>
-        <button type="button" class="card" data-kind="cloud" aria-pressed="false">
-          <span>Cloud</span><strong id="kind-cloud">–</strong><small id="note-cloud"></small></button>
-      </div>
-      <p class="caption">เดาจากชื่อ model · กดเพื่อดูเฉพาะกลุ่ม กดซ้ำเพื่อดูทั้งหมด</p>
     </section>
 
     <section class="tiles">
@@ -135,7 +144,7 @@ footer { color: var(--ink-2); font-size: 12px; }
 
     <section id="chart" class="card" hidden>
       <div class="chart-head">
-        <h2>รายวัน</h2>
+        <h2>รายวัน<span class="scope"></span></h2>
         <div class="legend">
           <span><i class="input"></i>Input</span>
           <span><i class="output"></i>Output</span>
@@ -162,7 +171,7 @@ footer { color: var(--ink-2); font-size: 12px; }
 
     <section id="hours" class="card" hidden>
       <div class="chart-head">
-        <h2>ตามชั่วโมง</h2>
+        <h2>ตามชั่วโมง<span class="scope"></span></h2>
         <div class="legend">
           <span><i class="input"></i>Input</span>
           <span><i class="output"></i>Output</span>
@@ -213,6 +222,7 @@ footer { color: var(--ink-2); font-size: 12px; }
 const SERIES = [['input', 'Input', 'input'], ['output', 'Output', 'output'], ['cacheRead', 'Cache read', 'cache'],
   ['cacheWrite', 'Cache write', 'write']];
 const KINDS = { local: 'Local', cloud: 'Cloud' };
+const SCOPE = { all: 'Local + Cloud', local: 'เฉพาะ Local', cloud: 'เฉพาะ Cloud' };
 const TOOLS = { 'claude-code': 'Claude Code', openclaw: 'OpenClaw' };
 const HEIGHT = 200;
 const compact = new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 2 });
@@ -386,22 +396,35 @@ function drawCharts(data) {
   if (column) column.show(); else hideTooltip();
 }
 
-// ยอดแยก local / cloud ของช่วงที่เลือก
-function drawKinds({ kinds, kind: selected }) {
+// ยอดแยก local / cloud ของช่วงที่เลือก และป้ายบอกว่ากำลังดูกลุ่มไหน
+function drawKinds({ kinds, kind: selected = 'all' }) {
   // อ่านเฉพาะกลุ่มที่หน้านี้รู้จัก server รุ่นอื่นอาจส่งไม่ครบหรือส่งเกิน
   const buckets = Object.keys(KINDS).flatMap((name) => (kinds?.[name] ? [[name, kinds[name]]] : []));
   const sum = buckets.reduce((a, [, b]) => a + b.total, 0);
   const requests = buckets.reduce((a, [, b]) => a + b.requests, 0);
   // server รุ่นเก่าไม่ส่ง kinds
-  $('groups').hidden = !kinds || (requests === 0 && selected === 'all');
-  $('total-label').textContent = KINDS[selected] ? `Token ทั้งหมด — ${KINDS[selected]}` : 'Token ทั้งหมด';
+  $('groups').hidden = !kinds;
+  const scope = kinds ? SCOPE[selected] : '';
+  $('total-label').textContent = scope ? `Token ทั้งหมด · ${scope}` : 'Token ทั้งหมด';
+  for (const node of document.querySelectorAll('.scope')) node.textContent = scope ? ` · ${scope}` : '';
+
+  const card = (name, total, count, note, models) => {
+    $(`kind-${name}`).textContent = compact.format(total);
+    $(`kind-${name}`).title = full.format(total);
+    $(`note-${name}`).textContent = `${note}${full.format(count)} requests`;
+    $(`models-${name}`).textContent = models;
+    $(`models-${name}`).title = models;
+  };
+  card('all', sum, requests, '', 'Local + Cloud');
   for (const [name, bucket] of buckets) {
-    $(`kind-${name}`).textContent = compact.format(bucket.total);
-    $(`kind-${name}`).title = full.format(bucket.total);
     const share = sum ? Math.round((bucket.total / sum) * 100) : 0;
-    // มีการใช้แต่ปัดเหลือศูนย์ ต้องไม่แสดงว่าไม่ได้ใช้
-    const percent = share === 0 && bucket.total > 0 ? '<1%' : `${share}%`;
-    $(`note-${name}`).textContent = `${percent} · ${full.format(bucket.requests)} requests`;
+    // ปัดแล้วต้องไม่ดูเหมือนไม่ได้ใช้ หรือเหมือนมีกลุ่มเดียว
+    let percent = `${share}%`;
+    if (share === 0 && bucket.total > 0) percent = '<1%';
+    if (share === 100 && bucket.total < sum) percent = '>99%';
+    const names = bucket.models ?? [];
+    const listed = names.slice(0, 2).join(', ') + (names.length > 2 ? ` +${names.length - 2}` : '');
+    card(name, bucket.total, bucket.requests, `${percent} · `, listed || 'ยังไม่มีการใช้');
   }
 }
 
@@ -474,7 +497,7 @@ for (const button of document.querySelectorAll('[data-range]')) {
 
 for (const button of document.querySelectorAll('[data-kind]')) {
   button.addEventListener('click', () => {
-    kind = kind === button.dataset.kind ? 'all' : button.dataset.kind;
+    kind = button.dataset.kind;
     for (const other of document.querySelectorAll('[data-kind]')) {
       other.setAttribute('aria-pressed', String(other.dataset.kind === kind));
     }
