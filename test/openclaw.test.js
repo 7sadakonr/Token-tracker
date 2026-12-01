@@ -60,7 +60,7 @@ test('แถวเสียถูกนับเป็น error เดียว 
   const { records, errors } = readOpenClaw(home);
   assert.equal(records.length, 1);
   assert.equal(errors.length, 1);
-  assert.match(errors[0], /อ่าน event ไม่ได้ 2 รายการ/);
+  assert.match(errors[0], /could not read 2 events/);
 });
 
 test('schema เปลี่ยนหรือไฟล์เสีย ต้องรายงาน error', () => {

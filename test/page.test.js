@@ -14,9 +14,17 @@ test('ไม่แทรกข้อมูลเป็น HTML', () => {
 
 test('มีช่วงเวลาครบ ข้อความว่าง และข้อจำกัด', () => {
   for (const s of ['data-range="today"', 'data-range="7d"', 'data-range="30d"',
-    'ยังไม่มีข้อมูลในช่วงนี้', 'ติดต่อ server ไม่ได้', 'นับเฉพาะเครื่องนี้',
-    'Token ทั้งหมด', 'ดูทั้งช่วง', 'ไม่มีข้อมูลในวันนี้', 'กดแท่งเพื่อดูราย model',
-    'ตามชั่วโมง', 'ตารางรายชั่วโมง', 'พีค',
-    'data-kind="local"', 'data-kind="cloud"', 'data-kind="all"', 'เดาจากชื่อ model', 'Cache write', 'กำลังดู', 'Local + Cloud']) assert.ok(html.includes(s), s);
-  assert.doesNotMatch(html, /unknown|ระบุไม่ได้/);
+    'data-kind="all"', 'data-kind="local"', 'data-kind="cloud"',
+    'No usage in this range', 'Cannot reach the server', 'This machine only',
+    'Total tokens', 'Show whole range', 'No usage on this day', 'Click a bar to see models',
+    'By hour', 'Hourly table', 'Daily table', 'Peak', 'guessed from model names', 'Cache write', 'Viewing', 'Local + Cloud',
+    'OpenClaw', 'Last scan']) assert.ok(html.includes(s), s);
+  assert.doesNotMatch(html, /unknown/);
+});
+
+test('ข้อความบนหน้าเว็บเป็นภาษาอังกฤษทั้งหมด', () => {
+  assert.match(html, /<html lang="en">/);
+  // คอมเมนต์ในโค้ดไม่ได้แสดงบนหน้าเว็บ
+  const shown = html.replace(/\/\*[\s\S]*?\*\/|(^|\s)\/\/.*$/gm, '$1');
+  assert.deepEqual(shown.split('\n').filter((line) => /[\u0E00-\u0E7F]|th-TH/.test(line)), []);
 });

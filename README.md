@@ -2,8 +2,6 @@
 
 A local web dashboard that shows how many tokens you have used through Claude Code and OpenClaw, split into local and cloud models. It reads the logs those tools already write. No API key, no configuration changes, and nothing leaves your machine.
 
-The dashboard UI is in Thai.
-
 ## Run it
 
 You need git and Node.js 22.15 or newer (24 LTS recommended). There is no `npm install` step.

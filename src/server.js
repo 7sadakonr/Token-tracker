@@ -16,19 +16,19 @@ export function createApp({ store, scanner, now = Date.now }) {
       // กัน DNS rebinding: รับเฉพาะคำขอที่เรียกชื่อเครื่องนี้ตรง ๆ
       const { port } = server.address();
       if (![`127.0.0.1:${port}`, `localhost:${port}`].includes(req.headers.host)) {
-        return send(403, { error: 'Host ไม่ได้รับอนุญาต' });
+        return send(403, { error: 'Host not allowed' });
       }
-      if (req.method !== 'GET') return send(405, { error: 'รองรับเฉพาะ GET' });
+      if (req.method !== 'GET') return send(405, { error: 'Only GET is supported' });
 
       const [path, ...query] = req.url.split('?');
       if (path === '/') return send(200, readFileSync(PAGE), 'text/html; charset=utf-8');
-      if (path !== '/api/summary') return send(404, { error: 'ไม่พบหน้านี้' });
+      if (path !== '/api/summary') return send(404, { error: 'Not found' });
 
       const params = new URLSearchParams(query.join('?'));
       const range = params.get('range') ?? 'today';
-      if (!Object.hasOwn(RANGES, range)) return send(400, { error: 'range ต้องเป็น today, 7d หรือ 30d' });
+      if (!Object.hasOwn(RANGES, range)) return send(400, { error: 'range must be today, 7d, or 30d' });
       const kind = params.get('kind') ?? 'all';
-      if (kind !== 'all' && !KINDS.includes(kind)) return send(400, { error: 'kind ต้องเป็น all, local หรือ cloud' });
+      if (kind !== 'all' && !KINDS.includes(kind)) return send(400, { error: 'kind must be all, local, or cloud' });
 
       const status = scanner.scan();
       return send(200, { ...summarize(store.all(), { range, kind, now: now() }), ...status });

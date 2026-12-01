@@ -25,8 +25,8 @@ for (const error of scanner.scan().errors) console.error(error);
 const app = createApp({ store, scanner });
 app.on('error', (e) => {
   console.error(e.code === 'EADDRINUSE'
-    ? `พอร์ต ${port} ถูกใช้อยู่ ลองรัน PORT=${port + 1} npm start`
-    : `เปิด server ไม่ได้: ${e.message}`);
+    ? `Port ${port} is already in use. Try PORT=${port + 1} npm start`
+    : `Could not start the server: ${e.message}`);
   process.exit(1);
 });
-app.listen(port, HOST, () => console.log(`เปิด http://${HOST}:${port}`));
+app.listen(port, HOST, () => console.log(`Open http://${HOST}:${port}`));

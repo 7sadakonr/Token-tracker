@@ -34,7 +34,7 @@ export function readOpenClaw(home) {
           broken++;
         }
       }
-      if (broken) fail(path, `อ่าน event ไม่ได้ ${broken} รายการ`);
+      if (broken) fail(path, `could not read ${broken} events`);
     } catch (e) {
       if (!missing(e)) fail(path, e.message);
     } finally {
