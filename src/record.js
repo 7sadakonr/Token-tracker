@@ -23,11 +23,11 @@ const LOCAL = /(^|[-_.:])(gguf|ggml|exl[23]|awq|gptq|mlx|nvfp4|q[2-8](_k(_[sml])
 // cloud: ชื่อของค่ายที่ให้บริการผ่าน API ของตัวเอง
 const CLOUD = /(^|\.)claude-|^(chat)?gpt-(?!oss)|^o[134](-|$)|^codex|^gemini|^grok|^sonar|(^|\.)amazon\.nova|^mistral-(large|medium)|^deepseek-(chat|reasoner)/i;
 
-export const KINDS = ['local', 'cloud', 'unknown'];
+export const KINDS = ['local', 'cloud'];
 
 export function classifyModel(name) {
-  if (LOCAL.test(name)) return 'local';
-  return CLOUD.test(name) ? 'cloud' : 'unknown';
+  // เครื่องหมาย local ชนะชื่อค่าย ส่วนชื่อที่ไม่เข้าทั้งสองแบบถือว่าเป็น model ที่รันเอง
+  return !LOCAL.test(name) && CLOUD.test(name) ? 'cloud' : 'local';
 }
 
 export function totalTokens(record) {

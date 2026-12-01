@@ -68,7 +68,7 @@ button[aria-pressed="true"] { color: var(--surface); background: var(--ink); }
 .output { background: var(--output); }
 .cache { background: var(--cache); }
 .write { background: var(--write); }
-.kinds { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 4px; }
+.kinds { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 4px; }
 .kinds button { text-align: left; }
 .kinds button[aria-pressed="true"] { color: var(--ink-2); background: var(--surface); box-shadow: inset 0 0 0 2px var(--ink); }
 .kinds span, .kinds small { display: block; }
@@ -118,8 +118,6 @@ footer { color: var(--ink-2); font-size: 12px; }
           <span>Local</span><strong id="kind-local">–</strong><small id="note-local"></small></button>
         <button type="button" class="card" data-kind="cloud" aria-pressed="false">
           <span>Cloud</span><strong id="kind-cloud">–</strong><small id="note-cloud"></small></button>
-        <button type="button" class="card" data-kind="unknown" aria-pressed="false">
-          <span>ระบุไม่ได้</span><strong id="kind-unknown">–</strong><small id="note-unknown"></small></button>
       </div>
       <p class="caption">เดาจากชื่อ model · กดเพื่อดูเฉพาะกลุ่ม กดซ้ำเพื่อดูทั้งหมด</p>
     </section>
@@ -214,7 +212,7 @@ footer { color: var(--ink-2); font-size: 12px; }
 <script>
 const SERIES = [['input', 'Input', 'input'], ['output', 'Output', 'output'], ['cacheRead', 'Cache read', 'cache'],
   ['cacheWrite', 'Cache write', 'write']];
-const KINDS = { local: 'Local', cloud: 'Cloud', unknown: 'ระบุไม่ได้' };
+const KINDS = { local: 'Local', cloud: 'Cloud' };
 const TOOLS = { 'claude-code': 'Claude Code', openclaw: 'OpenClaw' };
 const HEIGHT = 200;
 const compact = new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 2 });
@@ -390,12 +388,14 @@ function drawCharts(data) {
 
 // ยอดแยก local / cloud ของช่วงที่เลือก
 function drawKinds({ kinds, kind: selected }) {
-  const sum = Object.values(kinds ?? {}).reduce((a, b) => a + b.total, 0);
-  const requests = Object.values(kinds ?? {}).reduce((a, b) => a + b.requests, 0);
+  // อ่านเฉพาะกลุ่มที่หน้านี้รู้จัก server รุ่นอื่นอาจส่งไม่ครบหรือส่งเกิน
+  const buckets = Object.keys(KINDS).flatMap((name) => (kinds?.[name] ? [[name, kinds[name]]] : []));
+  const sum = buckets.reduce((a, [, b]) => a + b.total, 0);
+  const requests = buckets.reduce((a, [, b]) => a + b.requests, 0);
   // server รุ่นเก่าไม่ส่ง kinds
   $('groups').hidden = !kinds || (requests === 0 && selected === 'all');
   $('total-label').textContent = KINDS[selected] ? `Token ทั้งหมด — ${KINDS[selected]}` : 'Token ทั้งหมด';
-  for (const [name, bucket] of Object.entries(kinds ?? {})) {
+  for (const [name, bucket] of buckets) {
     $(`kind-${name}`).textContent = compact.format(bucket.total);
     $(`kind-${name}`).title = full.format(bucket.total);
     const share = sum ? Math.round((bucket.total / sum) * 100) : 0;
