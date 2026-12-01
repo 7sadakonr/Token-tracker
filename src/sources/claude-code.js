@@ -1,6 +1,6 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { toCount, normalizeModel, isCountedModel, dedupeRecords } from '../record.js';
+import { toCount, normalizeModel, isRealModel, dedupeRecords } from '../record.js';
 
 export function readClaudeCode(home, cache = new Map()) {
   const records = [];
@@ -63,7 +63,7 @@ function parse(content) {
     const id = messageId || event?.uuid;
     const ts = Date.parse(event?.timestamp);
     if (!usage || typeof usage !== 'object' || !id || Number.isNaN(ts)) continue;
-    if (!isCountedModel(model)) continue;
+    if (!isRealModel(model)) continue;
 
     records.push({
       source: 'claude-code',

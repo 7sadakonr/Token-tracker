@@ -43,11 +43,11 @@ test('ข้อความเดียวหลายบรรทัดหล�
   assert.equal(records[0].output, 20);
 });
 
-test('ไม่นับ model claude-* และ <synthetic>', () => {
+test('นับ model claude-* ด้วย แต่ไม่นับ <synthetic>', () => {
   const home = newHome();
   put(home, '.claude/projects/p/a.jsonl', [
     line('1', 'claude-sonnet-5-5', usage(1, 1)), line('2', '<synthetic>', usage(0, 0))]);
-  assert.deepEqual(readClaudeCode(home).records, []);
+  assert.deepEqual(readClaudeCode(home).records.map((r) => r.model), ['claude-sonnet-5-5']);
 });
 
 test('บรรทัดเสียหรือข้อมูลไม่ครบไม่ทำให้ล่ม', () => {

@@ -64,3 +64,9 @@ test('พอร์ตถูกใช้อยู่ บอกวิธีแก�
   assert.equal(child.status, 1);
   assert.match(child.stderr, new RegExp(`พอร์ต ${port} ถูกใช้อยู่`));
 });
+
+test('kind ส่งต่อไปที่ summary และปฏิเสธค่าที่ไม่รู้จัก', async (t) => {
+  const base = await start(t);
+  assert.equal((await (await fetch(`${base}/api/summary?kind=cloud`)).json()).kind, 'cloud');
+  assert.equal((await fetch(`${base}/api/summary?kind=other`)).status, 400);
+});

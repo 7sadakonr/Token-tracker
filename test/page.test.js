@@ -16,5 +16,6 @@ test('มีช่วงเวลาครบ ข้อความว่าง 
   for (const s of ['data-range="today"', 'data-range="7d"', 'data-range="30d"',
     'ยังไม่มีข้อมูลในช่วงนี้', 'ติดต่อ server ไม่ได้', 'นับเฉพาะเครื่องนี้',
     'Token ทั้งหมด', 'ดูทั้งช่วง', 'ไม่มีข้อมูลในวันนี้', 'กดแท่งเพื่อดูราย model',
-    'ตามชั่วโมง', 'ตารางรายชั่วโมง', 'พีค']) assert.ok(html.includes(s), s);
+    'ตามชั่วโมง', 'ตารางรายชั่วโมง', 'พีค',
+    'data-kind="local"', 'data-kind="cloud"', 'data-kind="unknown"', 'เดาจากชื่อ model', 'ระบุไม่ได้', 'Cache write']) assert.ok(html.includes(s), s);
 });

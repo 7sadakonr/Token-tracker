@@ -2,7 +2,7 @@ import { readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { zstdDecompressSync } from 'node:zlib';
-import { toCount, normalizeModel, isCountedModel, dedupeRecords } from '../record.js';
+import { toCount, normalizeModel, isRealModel, dedupeRecords } from '../record.js';
 
 export function readOpenClaw(home) {
   const records = [];
@@ -49,7 +49,7 @@ function toRecord(agentId, event) {
   const message = event?.message;
   const usage = message?.usage;
   // provider ชื่อ openclaw คือ event ภายในของ OpenClaw เอง ไม่ใช่คำขอไปหา model
-  if (!usage || typeof usage !== 'object' || message.provider === 'openclaw' || !isCountedModel(message.model)) return null;
+  if (!usage || typeof usage !== 'object' || message.provider === 'openclaw' || !isRealModel(message.model)) return null;
 
   let ts = Date.parse(event.timestamp);
   if (Number.isNaN(ts)) ts = message.timestamp;

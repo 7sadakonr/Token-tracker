@@ -85,5 +85,5 @@ test('นับทุก provider จาก log โดยไม่ต้อง�
   ]);
   const { records, errors } = readOpenClaw(home);
   assert.deepEqual(errors, []);
-  assert.deepEqual(records.map((r) => r.model), ['model-a', 'model-b']);
+  assert.deepEqual(records.map((r) => r.model), ['model-a', 'model-b', 'claude-sonnet-5-5', 'claude-sonnet-5-5']);
 });

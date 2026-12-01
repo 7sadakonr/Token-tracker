@@ -12,11 +12,22 @@ export function normalizeModel(name) {
   return last || name;
 }
 
-// นับทุก model ที่ไม่ใช่ Claude ตัดสินจากชื่อใน log อย่างเดียว
-// รองรับชื่อที่มี prefix ด้วย เช่น anthropic/claude-… หรือ us.anthropic.claude-…
-export function isCountedModel(name) {
-  return typeof name === 'string' && name !== '' && name !== '<synthetic>'
-    && !/(^|[/.])claude-/.test(name);
+// ข้ามชื่อว่างและข้อความที่เครื่องมือสร้างเอง
+export function isRealModel(name) {
+  return typeof name === 'string' && name !== '' && name !== '<synthetic>';
+}
+
+// log ไม่ได้จดที่อยู่ server จึงเดาจากชื่อ model
+// local: ชื่อมีรูปแบบไฟล์/การย่อขนาดของ model ที่รันเอง หรือ tag แบบ Ollama
+const LOCAL = /(^|[-_.:])(gguf|ggml|exl[23]|awq|gptq|mlx|nvfp4|q[2-8](_k(_[sml])?|_[01])?)($|[-_.:])|:(latest|e?\d+(\.\d+)?[bm](-[\w.-]+)?)$/i;
+// cloud: ชื่อของค่ายที่ให้บริการผ่าน API ของตัวเอง
+const CLOUD = /(^|\.)claude-|^(chat)?gpt-(?!oss)|^o[134](-|$)|^codex|^gemini|^grok|^sonar|(^|\.)amazon\.nova|^mistral-(large|medium)|^deepseek-(chat|reasoner)/i;
+
+export const KINDS = ['local', 'cloud', 'unknown'];
+
+export function classifyModel(name) {
+  if (LOCAL.test(name)) return 'local';
+  return CLOUD.test(name) ? 'cloud' : 'unknown';
 }
 
 export function totalTokens(record) {

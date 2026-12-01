@@ -84,3 +84,34 @@ test('hourly รวมข้ามวันในช่วงที่เลื�
   assert.equal(s.hourly[9].total, 32);
   assert.equal(s.hourly.reduce((sum, h) => sum + h.total, 0), s.totals.total);
 });
+
+const mixed = [
+  rec('c', at(10, 9), { model: 'claude-sonnet-5-5', input: 100 }),
+  rec('l', at(10, 10), { model: 'model-a-gguf' }),
+  rec('u', at(10, 11), { model: 'model-a' }),
+  rec('old', at(1), { model: 'claude-sonnet-5-5' }),
+];
+
+test('แยกยอด local, cloud, ระบุไม่ได้ และติดกลุ่มให้ทุกแถว', () => {
+  const s = summarize(mixed, { range: 'today', now: at(10) });
+  assert.equal(s.kind, 'all');
+  assert.deepEqual(Object.entries(s.kinds).map(([k, b]) => [k, b.total, b.requests]),
+    [['local', 16, 1], ['cloud', 106, 1], ['unknown', 16, 1]]);
+  assert.equal(s.totals.total, 138);
+  assert.deepEqual(s.rows.map((r) => [r.model, r.kind]),
+    [['claude-sonnet-5-5', 'cloud'], ['model-a-gguf', 'local'], ['model-a', 'unknown']]);
+});
+
+test('เลือกกลุ่มแล้วยอด กราฟ และแถวเหลือเฉพาะกลุ่มนั้น แต่ยอดแยกกลุ่มยังครบ', () => {
+  const s = summarize(mixed, { range: 'today', now: at(10), kind: 'local' });
+  assert.equal(s.kind, 'local');
+  assert.equal(s.totals.total, 16);
+  assert.equal(s.daily[0].total, 16);
+  assert.deepEqual(s.hourly.filter((h) => h.total).map((h) => h.hour), [10]);
+  assert.deepEqual(s.rows.map((r) => r.model), ['model-a-gguf']);
+  assert.equal(s.kinds.cloud.total, 106);
+});
+
+test('kind ไม่รู้จัก', () => {
+  assert.throws(() => summarize([], { range: 'today', now: at(10), kind: 'toString' }), RangeError);
+});

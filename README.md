@@ -1,10 +1,12 @@
 # Token Tracker
 
-หน้าเว็บบนเครื่องที่บอกว่าใช้ model ที่ไม่ใช่ Claude ผ่าน Claude Code และ OpenClaw ไปกี่ token (เช่น model ที่รันผ่าน gateway หรือ server ของตัวเอง) โดยอ่านจาก log ที่เครื่องมือจดไว้อยู่แล้ว ไม่ต้องใช้ API token ไม่ต้องแก้ตั้งค่าเครื่องมือ และไม่ส่งอะไรออกนอกเครื่อง
+A local web dashboard that shows how many tokens you have used through Claude Code and OpenClaw, split into local and cloud models. It reads the logs those tools already write. No API key, no configuration changes, and nothing leaves your machine.
 
-## วิธีรัน
+The dashboard UI is in Thai.
 
-ต้องมี git และ Node.js 22.15 ขึ้นไป (แนะนำ 24 LTS) ไม่ต้อง `npm install` และไม่ต้องตั้งค่าอะไร
+## Run it
+
+You need git and Node.js 22.15 or newer (24 LTS recommended). There is no `npm install` step.
 
 ```bash
 git clone https://github.com/7sadakonr/Token-tracker.git
@@ -12,50 +14,63 @@ cd Token-tracker
 npm start
 ```
 
-แล้วเปิด <http://127.0.0.1:4777> (server ฟังเฉพาะ `127.0.0.1`)
+Then open <http://127.0.0.1:4777>. The server listens on `127.0.0.1` only.
 
-ถ้าพอร์ต 4777 ถูกใช้อยู่ ให้เปลี่ยนพอร์ต
+If port 4777 is taken, use another one:
 
 ```bash
 PORT=4778 npm start
 ```
 
-บน Windows PowerShell ใช้ `$env:PORT=4778; npm start` (ยังไม่ได้ทดสอบบน Windows และ Linux) ถ้าใช้ Claude Code หรือ OpenClaw ใน WSL ให้รัน app ใน WSL ด้วย
+On Windows PowerShell use `$env:PORT=4778; npm start`. Windows and Linux are untested. If you run Claude Code or OpenClaw inside WSL, run this app inside WSL too.
 
-หน้าเว็บดึงข้อมูลใหม่ทุก 60 วินาที ส่วน server อ่าน log ใหม่ไม่ถี่กว่า 30 วินาที
+The page refreshes every 60 seconds. The server re-reads the logs at most once every 30 seconds.
 
-รัน test ด้วย `npm test`
+Run the tests with `npm test`.
 
-## ตัวเลขบนหน้าเว็บ
+## What the page shows
 
-- `Token ทั้งหมด` คือ input + output + cache read + cache write ของช่วงที่เลือก (นิยามเดียวกับคอลัมน์ `Total`)
-- กดแท่งในกราฟรายวัน (หรือ focus แล้วกด Enter / Space) เพื่อดูยอดราย model ของวันนั้น กดซ้ำหรือกด `ดูทั้งช่วง` เพื่อกลับ
-- กราฟ `ตามชั่วโมง` คือยอดรวมของทุกวันในช่วงที่เลือก แยกตามชั่วโมงเวลาเครื่อง (ไม่ใช่ค่าเฉลี่ย และไม่เปลี่ยนตามวันที่กดเลือก) พร้อมบอกชั่วโมงที่พีค
+- **Total tokens** is input + output + cache read + cache write for the selected range (today, 7 days, or 30 days).
+- **Local / Cloud / Unknown** cards split that total by model group. Click a card to filter the whole page to that group, and click it again to show everything.
+- **Daily chart:** click a bar (or focus it and press Enter or Space) to see that day's totals per model.
+- **Hourly chart:** totals for all days in the range, grouped by hour of day in your local time (a sum, not an average), with the peak hour.
+- **Model table:** model, group, tool, requests, and token counts.
 
-## อ่านข้อมูลจากไหน
+## How local and cloud are detected
 
-เปิดอ่านอย่างเดียวทั้งสองแหล่ง
+The logs do not record which server a request went to, so the group is **guessed from the model name**:
 
-| เครื่องมือ | ที่มา |
+| Group | Rule |
+|---|---|
+| Local | The name has a self-hosting marker: `gguf`, `ggml`, `exl2`, `exl3`, `awq`, `gptq`, `mlx`, `nvfp4`, a quantization such as `q4_K_M` or `q8_0`, or an Ollama-style tag such as `:8b` or `:latest` |
+| Cloud | The name belongs to a hosted API: `claude-*`, `gpt-*` (except `gpt-oss`), `o1` / `o3` / `o4`, `chatgpt-*`, `codex*`, `gemini*`, `grok*`, `sonar*`, Amazon Nova, `mistral-large` / `mistral-medium`, `deepseek-chat` / `deepseek-reasoner` |
+| Unknown | Anything else |
+
+Local markers are checked first. The guess can be wrong: an open model served by a cloud provider may use a name that looks local, and a self-hosted model can be given any name. The rules are in `src/record.js`.
+
+## Where the data comes from
+
+Both sources are opened read-only.
+
+| Tool | Location |
 |---|---|
 | Claude Code | `~/.claude*/projects/**/*.jsonl` |
 | OpenClaw | `~/.openclaw/agents/*/agent/openclaw-agent.sqlite` |
 
-ตรวจจับเองจาก log ทั้งหมด ไม่ต้องตั้งค่า ไม่อ่านไฟล์ config, token หรือ API key กติกาเดียวกันทั้งสองเครื่องมือคือ **นับทุก model ที่ชื่อไม่ใช่ `claude-*`** (รวมชื่อที่มี prefix เช่น `anthropic/claude-…`) และข้าม event ภายในของเครื่องมือ
+Everything is detected from these logs. The app does not read config files, tokens, or API keys. Every model is counted; the tools' own internal events are skipped.
 
-ถ้าแหล่งไหนอ่านไม่ได้ หน้าเว็บจะแสดงข้อความเตือน และอีกแหล่งยังอัปเดตต่อ
+If one source cannot be read, the page shows a warning and the other source keeps updating.
 
-## เก็บอะไรไว้ที่ไหน
+## What is stored
 
-ประวัติอยู่ที่ `~/.token-tracker/usage.db` เก็บเฉพาะแหล่ง, id ของข้อความ, เวลา, ชื่อ model และจำนวน token (input, output, cache read, cache write) **ไม่เก็บเนื้อหาแชท**
+History is kept in `~/.token-tracker/usage.db`. It holds only the source, message id, time, model name, and token counts (input, output, cache read, cache write). **No chat content is stored.**
 
-แถวที่เก็บแล้วยังอยู่แม้ log ต้นทางถูกลบ ถ้าอยากเริ่มนับใหม่ให้ปิด app แล้วลบไฟล์นี้
+Stored rows remain after the original logs are deleted. To start over, stop the app and delete that file.
 
-## ข้อจำกัด
+## Limitations
 
-- นับเฉพาะเครื่องนี้ เฉพาะ Claude Code และ OpenClaw อาจไม่ตรงกับยอดของผู้ให้บริการ
-- บางคำขอถูกจดเป็น 0 แสดงแยกเป็น `คำขอที่ไม่มีตัวเลข`
-- Claude Code ลบ log เก่าตาม `cleanupPeriodDays` (ปกติ 30 วัน) ถ้าไม่เปิด app นานกว่านั้นข้อมูลช่วงนั้นหาย
-- ตัดสินจากชื่อ model อย่างเดียว model จากผู้ให้บริการอื่นทุกเจ้าจึงถูกนับรวม และ gateway ที่ตั้งชื่อ model ว่า `claude-*` จะไม่ถูกนับ
-- Claude Code อ่านเฉพาะโฟลเดอร์ `.claude*` ใน home
-- ไม่อ่าน transcript ที่ OpenClaw ย้ายเข้า archive แล้ว (เก็บทันถ้าเปิด app ก่อนถูกย้าย)
+- It counts this machine only, and only Claude Code and OpenClaw. The numbers may differ from your provider's.
+- Some requests are logged with all zeros. The page reports them separately.
+- Claude Code deletes old logs according to `cleanupPeriodDays` (30 days by default). Usage from longer than that without opening the app is lost.
+- Claude Code logs are read only from `.claude*` folders in your home directory.
+- Transcripts that OpenClaw has archived are not read (open the app before they are archived to keep them).
